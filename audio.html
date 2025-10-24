@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ഓഡിയോ | ഗുരുദേവ കൃതികൾ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+  <div id="sidebar">
+    <h3>ഗുരുദേവ കൃതികൾ</h3>
+    <ul>
+      <li><a href="index.html">🏠 ഹോം</a></li>
+      <li><a href="about.html">📖 ഗുരുദേവൻ</a></li>
+      <li><a href="audio.html" class="active">🔊 ഓഡിയോ</a></li>
+    </ul>
+  </div>
+
+  <div id="content">
+    <nav class="navbar navbar-light">
+      <button class="toggle-btn" id="toggleSidebar">☰</button>
+      <h5 class="mx-auto mt-2">ഓഡിയോ</h5>
+    </nav>
+
+    <div class="container mt-4">
+      <h4 class="text-center mb-4">കവിതകൾ കേൾക്കുക</h4>
+
+      <select id="poemSelect" class="form-select mb-3">
+        <option value="">-- കവിത തിരഞ്ഞെടുക്കുക --</option>
+      </select>
+
+      <div class="d-flex gap-2 mb-3">
+        <button class="btn btn-dark flex-fill" id="playBtn">🔊 കേൾക്കുക</button>
+        <button class="btn btn-danger flex-fill" id="stopBtn">⏹ നിർത്തുക</button>
+      </div>
+
+      <p id="poemText" class="mt-4 lh-lg"></p>
+    </div>
+
+    <footer>© 2025 ഗുരുദേവ കൃതികൾ created by Amal sreenivas</footer>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const content = document.getElementById('content');
+    const toggleSidebar = document.getElementById('toggleSidebar');
+    toggleSidebar.onclick = () => {
+      sidebar.classList.toggle('active');
+      content.classList.toggle('active');
+    };
+
+    // Load poems dynamically from JSON
+    let poems = [];
+
+    async function loadPoems() {
+      const res = await fetch('js/poems.json');
+      poems = await res.json();
+      const select = document.getElementById('poemSelect');
+      poems.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.title;
+        select.appendChild(opt);
+      });
+    }
+
+    const synth = window.speechSynthesis;
+    let utter = null;
+
+    function readPoem() {
+      const select = document.getElementById('poemSelect');
+      const id = select.value;
+      const poem = poems.find(p => p.id === id);
+      if (!poem) return alert("കവിത തിരഞ്ഞെടുക്കുക");
+
+      const textEl = document.getElementById('poemText');
+      textEl.innerText = poem.content;
+
+      // Stop any previous speech
+      synth.cancel();
+
+      utter = new SpeechSynthesisUtterance(poem.content);
+      utter.lang = "ml-IN"; // Malayalam voice
+      synth.speak(utter);
+    }
+
+    function stopPoem() {
+      synth.cancel(); // stops the audio immediately
+    }
+
+    document.getElementById('playBtn').addEventListener('click', readPoem);
+    document.getElementById('stopBtn').addEventListener('click', stopPoem);
+
+    loadPoems();
+  </script>
+</body>
+</html>
