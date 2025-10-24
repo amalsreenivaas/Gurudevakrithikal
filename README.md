@@ -1,0 +1,2 @@
+# Gurudevakrithikal
+gurudevakrithikal by amalsreenivas
